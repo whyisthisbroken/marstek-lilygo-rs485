@@ -1,6 +1,6 @@
 # Marstek Venus E ESPHome Configuration
 
-<img width="1280" height="640" alt="repo-social-preview" src="https://github.com/user-attachments/assets/5fe73238-faf5-418a-a4f7-bd77f6a0a57c" />
+<img src="images/banner.png" alt="Marstek Venus E for ESPHome: local battery monitoring and control for Home Assistant" width="100%">
 
 [![ESPHome](https://img.shields.io/badge/ESPHome-2026.12%2B-blue.svg)](https://esphome.io/)
 [![Hardware](https://img.shields.io/badge/Hardware-LilyGO%20T--CAN485-green.svg)](https://www.lilygo.cc/)
@@ -20,13 +20,18 @@ ESPHome configuration for monitoring and controlling a Marstek Venus E battery o
 
 ## Screenshots
 
-### ESPHome Web Interface
+The built-in ESPHome web interface, shown with demo data:
 
-![Cell information, AC/DC measurements and energy counters](https://github.com/user-attachments/assets/6f2a7cac-d7bf-4e45-9db6-323d5c5d9d01)
-
-![Network status and controls](https://github.com/user-attachments/assets/b6b21a96-07e5-4f58-a18d-c9c09eeb5633)
-
-![Diagnostics and warning sensors](https://github.com/user-attachments/assets/83ee8ad7-f7c0-404c-b1ed-75f94fa9adee)
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="images/web-info.png" alt="Info: power, state of charge, energy counters, temperatures and cell voltages"></td>
+    <td width="50%" valign="top"><img src="images/web-warnings.png" alt="Warnings: 24 battery, grid and communication warnings"></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="images/web-control.png" alt="Control: work mode, charge and discharge controls and power limits"></td>
+    <td width="50%" valign="top"><img src="images/web-diagnostic.png" alt="Diagnostic: Wi-Fi, versions, battery connections and status LED"></td>
+  </tr>
+</table>
 
 ## Hardware
 
