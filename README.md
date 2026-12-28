@@ -2,7 +2,7 @@
 
 <img width="1280" height="640" alt="repo-social-preview" src="https://github.com/user-attachments/assets/5fe73238-faf5-418a-a4f7-bd77f6a0a57c" />
 
-[![ESPHome](https://img.shields.io/badge/ESPHome-2026.9%2B-blue.svg)](https://esphome.io/)
+[![ESPHome](https://img.shields.io/badge/ESPHome-2026.12%2B-blue.svg)](https://esphome.io/)
 [![Hardware](https://img.shields.io/badge/Hardware-LilyGO%20T--CAN485-green.svg)](https://www.lilygo.cc/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -30,7 +30,7 @@ The battery's included cable can be used, or a suitable two-wire RS485 cable can
 
 ## Install
 
-See [INSTALL ESPhome on LilyGo.md](INSTALL%20ESPhome%20on%20LilyGo.md) for USB driver, first-flash and troubleshooting instructions. The configuration targets ESPHome 2026.9 or newer.
+See [INSTALL ESPhome on LilyGo.md](INSTALL%20ESPhome%20on%20LilyGo.md) for USB driver, first-flash and troubleshooting instructions. The configuration targets ESPHome 2026.12 or newer.
 
 Place `secrets.yaml` next to `Marstek Lilygo ESPHome Config.yaml`:
 
@@ -84,13 +84,13 @@ These are configured update intervals, not measured API or display latency.
 These build-time settings are separate from the Modbus polling intervals:
 
 - **Compiler:** `compiler_optimization: PERF` selects `-O2` rather than ESPHome's default size optimization. It can improve execution speed, at the cost of a larger binary.
-- **Flash:** 80 MHz QIO increases flash access bandwidth. The flash chip and board wiring must support both settings. The Winbond-specific driver reduces unused flash-driver code and IRAM use; it assumes the chip is Winbond.
-- **IRAM:** `sram1_as_iram` makes up to 40 KB more IRAM available. The lwIP base and TCP-specific options place networking hot paths in IRAM; ESP-IDF 5.5.6 estimates about 10 KB and 17 KB respectively. Wi-Fi and UART IRAM options also trade IRAM for throughput or interrupt handling.
-- **Wi-Fi buffering:** The T-CAN485 has no PSRAM. With AMPDU RX enabled, ESP-IDF 5.5.6 therefore defaults to 10 static RX buffers and an RX BA window of 6. This configuration raises the buffer count to 16, using about 9.6 KB more static RAM than that default. The 16 buffers are enough for the current BA window; no custom window size is set.
-- **Resource reductions:** Bluetooth and IPv6 are disabled, and Newlib Nano formatting and reduced log levels reduce unused features or code. Nano formatting does not support all `printf` features; disabling Bluetooth or IPv6 removes those capabilities.
+- **Flash:** `flash_mode: qio` and `flash_frequency: 80MHZ` select 80 MHz QIO, which increases flash access bandwidth. The flash chip and board wiring must support both settings. The Winbond-specific driver reduces unused flash-driver code and IRAM use; it assumes the chip is Winbond.
+- **IRAM:** `sram1_as_iram` makes up to 40 KB more IRAM available. The lwIP base and TCP-specific options place networking hot paths in IRAM; ESP-IDF 6.1.1 estimates about 10 KB and 17 KB respectively. Wi-Fi and UART IRAM options also trade IRAM for throughput or interrupt handling.
+- **Wi-Fi buffering:** The T-CAN485 has no PSRAM. With AMPDU RX enabled, ESP-IDF 6.1.1 therefore defaults to 10 static RX buffers and an RX BA window of 6. This configuration raises the buffer count to 16, using about 9.6 KB more static RAM than that default. The 16 buffers are enough for the current BA window; no custom window size is set.
+- **Resource reductions:** IPv6 is disabled and log levels are reduced to save code and memory. Disabling IPv6 removes that capability. Bluetooth is off by default because no component requests it.
 - **Hardware requirements:** The configuration requires ESP32 revision 3.1 or newer, 4 MB flash, a Winbond flash chip and QIO at 80 MHz. These are compatibility constraints, not universal optimizations; unsupported hardware may fail to boot.
 
-Several explicit values repeat ESP-IDF 5.5.6 defaults: AMPDU RX/TX, Wi-Fi IRAM and RX IRAM optimization, `CONFIG_LWIP_SO_REUSE=y`, `CONFIG_LWIP_STATS=n`, and `CONFIG_LWIP_TCPIP_RECVMBOX_SIZE=32`. `enable_lwip_tcpip_core_locking: true` and `disable_libc_locks_in_iram: true` also match ESPHome's defaults. These values are explicit in the YAML but are not additional gains over the defaults. The effects described here are configuration intent, not measured percentage improvements; numeric performance claims require controlled runtime tests.
+Options that only repeat ESP-IDF or ESPHome defaults are not set in the YAML. This covers AMPDU RX/TX, Wi-Fi IRAM and RX IRAM optimization, `CONFIG_LWIP_SO_REUSE`, `CONFIG_LWIP_STATS`, `CONFIG_LWIP_TCPIP_RECVMBOX_SIZE`, the 4 MB flash size, lwIP core locking and keeping libc locks out of IRAM. The effects described here are configuration intent, not measured percentage improvements; numeric performance claims require controlled runtime tests.
 
 No CPU frequency is set explicitly. ESPHome defaults the original ESP32 to its maximum supported frequency of 240 MHz.
 

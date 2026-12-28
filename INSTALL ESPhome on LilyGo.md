@@ -8,7 +8,7 @@ This guide explains how to install ESPHome on **Windows or Linux** and flash it 
 
 ## Requirements
 
-- Python 3.8 or higher (on Windows or Linux)
+- Python 3.12 or higher (on Windows or Linux)
 - USB-C cable (must support data transfer)
 - LilyGO T-CAN485 development board
 - ESPHome YAML configuration file (`Marstek Lilygo ESPHome Config.yaml`)
@@ -44,7 +44,7 @@ The LilyGO T-CAN485 uses a **CH9102** or **CP2104** USB-to-Serial chip. Install 
 
 ## ESPHome Installation
 
-Use ESPHome 2026.9 or newer for this configuration.
+Use ESPHome 2026.12 or newer for this configuration.
 
 ### Windows
 
@@ -239,7 +239,7 @@ Then specify manually:
 
 - Run `esphome clean "Marstek Lilygo ESPHome Config.yaml"` first
 - Check your internet connection (ESPHome downloads dependencies)
-- Verify Python version: `python --version` (requires 3.8 or higher)
+- Verify Python version: `python --version` (requires 3.12 or higher)
 - Update ESPHome: `pip3 install esphome --upgrade`
 
 **`ModuleNotFoundError: No module named 'esphome'`**

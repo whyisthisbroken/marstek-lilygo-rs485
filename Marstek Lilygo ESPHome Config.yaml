@@ -14,6 +14,8 @@ esphome:
 
 esp32:
   board: esp32dev
+  flash_mode: qio
+  flash_frequency: 80MHZ
   watchdog_timeout: 10s
   framework:
     type: esp-idf
@@ -22,29 +24,14 @@ esp32:
       minimum_chip_revision: "3.1"
       sram1_as_iram: true
       compiler_optimization: PERF
-      disable_libc_locks_in_iram: true
-      enable_lwip_tcpip_core_locking: true
       enable_lwip_mdns_queries: false
     sdkconfig_options:
       CONFIG_BOOTLOADER_LOG_LEVEL_WARN: "y"
-      CONFIG_BT_ENABLED: "n"
-      CONFIG_ESP_SYSTEM_ALLOW_RTC_FAST_MEM_AS_HEAP: "y"
-      CONFIG_ESP_WIFI_AMPDU_RX_ENABLED: "y"
-      CONFIG_ESP_WIFI_AMPDU_TX_ENABLED: "y"
-      CONFIG_ESP_WIFI_IRAM_OPT: "y"
-      CONFIG_ESP_WIFI_RX_IRAM_OPT: "y"
       CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM: "16"
-      CONFIG_ESPTOOLPY_FLASHFREQ_80M: "y"
-      CONFIG_ESPTOOLPY_FLASHMODE_QIO: "y"
-      CONFIG_ESPTOOLPY_FLASHSIZE_4MB: "y"
       CONFIG_LOG_MAXIMUM_LEVEL_WARN: "y"
       CONFIG_LWIP_IRAM_OPTIMIZATION: "y"
       CONFIG_LWIP_EXTRA_IRAM_OPTIMIZATION: "y"
       CONFIG_LWIP_IPV6: "n"
-      CONFIG_LWIP_SO_REUSE: "y"
-      CONFIG_LWIP_STATS: "n"
-      CONFIG_LWIP_TCPIP_RECVMBOX_SIZE: "32"
-      CONFIG_LIBC_NEWLIB_NANO_FORMAT: "y"
       CONFIG_UART_ISR_IN_IRAM: "y"
 
 logger:
@@ -110,7 +97,6 @@ time:
       - 0.pool.ntp.org
       - 1.pool.ntp.org
       - 2.pool.ntp.org
-      - 3.pool.ntp.org
     on_time_sync:
       then:
         - logger.log:
@@ -159,6 +145,9 @@ modbus_controller:
     setup_priority: -100
     update_interval: 3s
     offline_skip_updates: 5
+    on_offline: # no battery data -> invalidate SOC so the status LED shows the outage
+      then:
+        - lambda: id(battery_soc).publish_state(NAN);
   - id: mt_mid # 15 s: SOC, Konfig-Werte (number/select)
     address: 0x1
     modbus_id: modbus1
@@ -1168,7 +1157,7 @@ sensor:
     device_class: voltage
     state_class: measurement
     entity_category: diagnostic
-    accuracy_decimals: 2
+    accuracy_decimals: 3
     filters:
       - multiply: 0.001
     web_server:
@@ -1187,7 +1176,7 @@ sensor:
     device_class: voltage
     state_class: measurement
     entity_category: diagnostic
-    accuracy_decimals: 2
+    accuracy_decimals: 3
     filters:
       - multiply: 0.001
     on_value:
