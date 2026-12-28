@@ -60,7 +60,7 @@ api_encryption_key: "YourBase64Key"
 Generate a 32-byte API key with:
 
 ```sh
-openssl rand -base64 32
+python -c "import base64, secrets; print(base64.b64encode(secrets.token_bytes(32)).decode())"
 ```
 
 The OTA platform reuses the API encryption key. No separate OTA password is configured. Keep `secrets.yaml` private and do not commit it.
@@ -68,13 +68,16 @@ The OTA platform reuses the API encryption key. No separate OTA password is conf
 Compile and flash over USB:
 
 ```sh
-esphome compile "Marstek Lilygo ESPHome Config.yaml"
 esphome run "Marstek Lilygo ESPHome Config.yaml"
 ```
 
-After the first USB flash, use the ESPHome dashboard or run `esphome run` with `--device marstek.local` or the device's current IP address for OTA updates.
+After the first USB flash, use ESPHome Device Builder or run `esphome run` with `--device marstek.local` or the device's current IP address for OTA updates.
+
+**Updating from older firmware:** This configuration enables `sram1_as_iram`, which requires a bootloader from ESP-IDF 5.1 or newer. OTA updates do not replace the bootloader, and a device with an older one will not start. If you are unsure which bootloader is installed, flash once over USB.
 
 The configuration uses DHCP by default. Static addressing and `use_address` are optional; uncomment and set them in the YAML only if your network requires it.
+
+The time zone is set to `Europe/Berlin`. Change `timezone` in the YAML if you live elsewhere.
 
 ## Home Assistant
 
@@ -136,11 +139,13 @@ Home Assistant can keep entity IDs from an earlier registration even when an ESP
 
 The clearest response-time gains come from refreshing battery power and remaining capacity more often:
 
-| Metric                     | Upstream configuration                                                  | This configuration                                                                         | Difference vs. upstream                                    |
-| -------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| Battery power polling      | 5-second controller with `skip_updates: 2` (nominally every 15 seconds) | 3-second controller                                                                        | 5x more frequent polling; 80% shorter interval             |
-| Remaining capacity refresh | Fixed 300-second interval                                               | Recalculated on state-of-charge updates (15 seconds) and total-energy updates (60 seconds) | Up to 20x more frequent source updates                     |
-| Modbus scheduling          | One 5-second controller with per-sensor skipped updates                 | Four controller groups: 3, 15, 60 and 300 seconds                                          | Fast measurements and slow counters use separate schedules |
+| Metric                     | Upstream configuration                    | This configuration                                                                         | Difference vs. upstream                                    |
+| -------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| Battery power polling      | 5-second controller                       | 3-second controller                                                                        | About 1.7x more frequent polling; 40% shorter interval     |
+| Remaining capacity refresh | Fixed 300-second interval                 | Recalculated on state-of-charge updates (15 seconds) and total-energy updates (60 seconds) | Up to 20x more frequent source updates                     |
+| Modbus scheduling          | One 5-second controller for all registers | Four controller groups: 3, 15, 60 and 300 seconds                                          | Fast measurements and slow counters use separate schedules |
+
+The upstream configuration still sets `skip_updates` on many sensors, but current ESPHome versions ignore that option, so all of its registers are polled every 5 seconds.
 
 These are configured update intervals, not measured API or display latency.
 
