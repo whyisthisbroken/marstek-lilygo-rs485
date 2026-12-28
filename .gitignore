@@ -1,0 +1,3 @@
+# Credentials and ESPHome build files
+secrets.yaml
+.esphome/

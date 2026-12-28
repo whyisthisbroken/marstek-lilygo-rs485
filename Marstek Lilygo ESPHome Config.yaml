@@ -137,9 +137,9 @@ modbus:
     send_wait_time: 30ms
     turnaround_time: 100ms
 
-# skip_updates entfällt ab ESPHome 2026.9 -> ein Controller je Abfrageintervall (alle: gleiche Slave-Adresse)
+# ESPHome 2026.9 and newer ignore skip_updates -> one controller per polling interval (all use the same slave address)
 modbus_controller:
-  - id: mt # 3 s: Leistung, Spannung, Status, Fehlerbits
+  - id: mt # 3 s: power, voltage, status, fault bits
     address: 0x1
     modbus_id: modbus1
     setup_priority: -100
@@ -148,7 +148,7 @@ modbus_controller:
     on_offline: # no battery data -> invalidate SOC so the status LED shows the outage
       then:
         - lambda: id(battery_soc).publish_state(NAN);
-  - id: mt_mid # 15 s: SOC, Konfig-Werte (number/select)
+  - id: mt_mid # 15 s: SOC, configuration values (number/select)
     address: 0x1
     modbus_id: modbus1
     setup_priority: -100
@@ -160,7 +160,7 @@ modbus_controller:
     setup_priority: -100
     update_interval: 60s
     offline_skip_updates: 1
-  - id: mt_vslow # 300 s: Tages-/Monats-/Gesamtzähler, Versionen, Temperaturen
+  - id: mt_vslow # 300 s: daily/monthly/total counters, versions, temperatures
     address: 0x1
     modbus_id: modbus1
     setup_priority: -100
