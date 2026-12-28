@@ -1,6 +1,6 @@
 # Marstek Venus E ESPHome Configuration
 
-<img src="images/banner.png" alt="Marstek Venus E for ESPHome: local battery monitoring and control for Home Assistant" width="100%">
+<img src="images/banner.png" alt="Marstek Venus E for ESPHome: the battery connects over RS485 to a LilyGO T-CAN485, which sends data to Home Assistant over Wi-Fi" width="100%">
 
 [![ESPHome](https://img.shields.io/badge/ESPHome-2026.12%2B-blue.svg)](https://esphome.io/)
 [![Hardware](https://img.shields.io/badge/Hardware-LilyGO%20T--CAN485-green.svg)](https://www.lilygo.cc/)
