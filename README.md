@@ -18,6 +18,16 @@ ESPHome configuration for monitoring and controlling a Marstek Venus E battery o
 - ESPHome web interface, encrypted API and OTA updates
 - Status LED and device diagnostics
 
+## Screenshots
+
+### ESPHome Web Interface
+
+![Cell information, AC/DC measurements and energy counters](https://github.com/user-attachments/assets/6f2a7cac-d7bf-4e45-9db6-323d5c5d9d01)
+
+![Network status and controls](https://github.com/user-attachments/assets/b6b21a96-07e5-4f58-a18d-c9c09eeb5633)
+
+![Diagnostics and warning sensors](https://github.com/user-attachments/assets/83ee8ad7-f7c0-404c-b1ed-75f94fa9adee)
+
 ## Hardware
 
 | Component  | Requirement                                    |
@@ -27,6 +37,8 @@ ESPHome configuration for monitoring and controlling a Marstek Venus E battery o
 | Connection | RS485 using the battery's Weipu SP17 connector |
 
 The battery's included cable can be used, or a suitable two-wire RS485 cable can be connected to A+/B-. Check the connector pinout before making a cable.
+
+The configuration requires an ESP32 of revision 3.1 or newer with 4 MB of Winbond flash. Other boards may fail to boot.
 
 ## Install
 
@@ -63,7 +75,55 @@ The configuration uses DHCP by default. Static addressing and `use_address` are 
 
 Add the device through the ESPHome integration. Home Assistant can discover it automatically; otherwise add the ESPHome integration manually and provide the device's address and API encryption key.
 
-The repository includes [Home Assistant Template.yaml](Home%20Assistant%20Template.yaml) for monthly and lifetime efficiency sensors. Add the entries under `template:` in your Home Assistant configuration. The templates use the entity IDs from this setup; if your existing entity IDs differ, update the source IDs in the template to match your Home Assistant entity registry.
+## Status LED
+
+The onboard LED shows whether the battery responds over RS485 and whether the battery's own Wi-Fi signal is good. It does not show the Wi-Fi status of the LilyGO board. The status is checked every 10 seconds.
+
+| LED             | Meaning                                                                                                                |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Green           | Battery data is available and the battery's Wi-Fi signal is OK; the LED turns off after about 60 s                     |
+| Blinking purple | No battery data; check the RS485 wiring and the battery                                                                |
+| Blinking blue   | The battery's Wi-Fi signal is weak (-80 dBm or lower) or has not been read yet                                         |
+| Blinking red    | No battery data, and the battery's Wi-Fi signal was weak or has never been read, for example no response since startup |
+
+When the battery stops responding, the state of charge has no valid value until communication is restored. Consider this in automations that use it.
+
+## Sensors and Controls
+
+### Sensors
+
+| Sensor                                                                      | Unit    | Update                                       |
+| --------------------------------------------------------------------------- | ------- | -------------------------------------------- |
+| Battery Voltage, Battery Current, Battery Power                             | V, A, W | 3 s                                          |
+| AC Voltage, AC Current, AC Power                                            | V, A, W | 3 s                                          |
+| Battery State Of Charge                                                     | %       | 15 s                                         |
+| Battery Total Energy                                                        | kWh     | 60 s                                         |
+| Battery Remaining Capacity                                                  | kWh     | When state of charge or total energy updates |
+| Max. Cell Voltage, Min. Cell Voltage, Cell Voltage Delta                    | V       | 60 s                                         |
+| Daily, Monthly and Total Charging / Discharging Energy                      | kWh     | 300 s                                        |
+| Internal, Internal MOS1, Internal MOS2, Max. Cell and Min. Cell Temperature | °C      | 300 s                                        |
+| Wifi Signal Strength (battery), ESP WiFi Signal Strength (LilyGO)           | dBm     | 300 s                                        |
+
+Positive battery power means charging, negative means discharging.
+
+Text sensors report the inverter state, battery runtime estimate, software, firmware and BMS versions, power restriction, and the battery's Wi-Fi, Bluetooth and cloud status. The 24 warning binary sensors cover temperature, fan, grid, battery, BMS and communication faults and are polled every 3 seconds.
+
+### Controls
+
+| Control                                         | Type   | Values                        |
+| ----------------------------------------------- | ------ | ----------------------------- |
+| User Work Mode                                  | Select | `manual`, `anti-feed`, `ai`   |
+| RS485 Control Mode                              | Select | `enable`, `disable`           |
+| Forcible Charge-Discharge                       | Select | `stop`, `charge`, `discharge` |
+| Backup Function                                 | Select | `enable`, `disable`           |
+| Forcible Charge Power, Forcible Discharge Power | Number | 0-2500 W                      |
+| Max. Charge Power, Max. Discharge Power         | Number | 0-2500 W                      |
+| Charge To SOC                                   | Number | 12-100 %                      |
+| Charging Cutoff Capacity                        | Number | 80-100 %                      |
+| Discharging Cutoff Capacity                     | Number | 12-30 %                       |
+| LilyGo Restart                                  | Button | -                             |
+
+Home Assistant can keep entity IDs from an earlier registration even when an ESPHome entity name changes.
 
 ## Polling and Performance
 
@@ -81,6 +141,9 @@ These are configured update intervals, not measured API or display latency.
 
 ### ESP-IDF build tuning
 
+<details>
+<summary>Show build-time settings and hardware requirements</summary>
+
 These build-time settings are separate from the Modbus polling intervals:
 
 - **Compiler:** `compiler_optimization: PERF` selects `-O2` rather than ESPHome's default size optimization. It can improve execution speed, at the cost of a larger binary.
@@ -94,21 +157,7 @@ Options that only repeat ESP-IDF or ESPHome defaults are not set in the YAML. Th
 
 No CPU frequency is set explicitly. ESPHome defaults the original ESP32 to its maximum supported frequency of 240 MHz.
 
-## Sensors and Controls
-
-The configuration exposes battery voltage, current, power, state of charge, total energy, remaining capacity, cell voltage range, cell-temperature range, AC measurements and charge/discharge energy counters. It also exposes battery and ESP Wi-Fi information, software and firmware versions, inverter state, warning sensors, work modes, backup settings, SOC targets and power limits.
-
-Sensor entity IDs in Home Assistant can be retained from an earlier registration even when an ESPHome entity name changes. The efficiency templates therefore use explicit source entity IDs; verify those IDs in Home Assistant before relying on the calculated values.
-
-## Screenshots
-
-### ESPHome Web Interface
-
-![Cell information, AC/DC measurements and energy counters](https://github.com/user-attachments/assets/6f2a7cac-d7bf-4e45-9db6-323d5c5d9d01)
-
-![Network status and controls](https://github.com/user-attachments/assets/b6b21a96-07e5-4f58-a18d-c9c09eeb5633)
-
-![Diagnostics and warning sensors](https://github.com/user-attachments/assets/83ee8ad7-f7c0-404c-b1ed-75f94fa9adee)
+</details>
 
 ## Credits and References
 
